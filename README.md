@@ -21,7 +21,7 @@ PDF 추출에 PDF.js 4.10.38을 사용합니다. 라이선스는 `vendor/pdfjs/L
 
 ## 암기 해설 작성
 
-문항에 짧은 핵심 요약 `core`, 암기법 `memory`, 혼동하기 쉬운 부분 `caution`을 기록합니다. `visual`에는 제목 `title`, 형태 `layout`(`cards` 또는 `formula`), 도식 항목 `items`를 넣습니다. 각 항목에는 `label`, `text`와 선택 사항인 `tone`(`amber`, `blue`, `red`, `green`)을 지정합니다. 앱에서 내려받을 수 있는 샘플 JSON에 네 문항의 예시가 들어 있습니다. 기존 JSON의 `core`, `caution`, `visual`은 생략할 수 있습니다.
+문항에 짧은 핵심 요약 `core`, 암기법 `memory`, 혼동하기 쉬운 부분 `caution`을 기록합니다. `visual`에는 제목 `title`, 형태 `layout`(`cards`, `formula` 또는 `flow`), 도식 항목 `items`를 넣습니다. 각 항목에는 `label`, `text`와 선택 사항인 `tone`(`amber`, `blue`, `red`, `green`)을 지정합니다. 앱에서 내려받을 수 있는 샘플 JSON에 네 문항의 예시가 들어 있습니다. 기존 JSON의 `core`, `caution`, `visual`은 생략할 수 있습니다.
 
 ## 비밀번호로 보호하는 Cloudflare Workers 배포
 

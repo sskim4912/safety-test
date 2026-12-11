@@ -96,3 +96,33 @@ hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.15rem; }
 }
 
 .study-next { display: block; margin: 1rem 0 0 auto; }
+
+.study-summary p {
+  border-inline-start: .22rem solid var(--summary-accent);
+  border-radius: .3rem;
+  padding: .32rem .45rem;
+  line-height: 1.45;
+}
+.study-core { --summary-accent: #127856; }
+.study-memory { --summary-accent: #424bc0; }
+.study-caution { --summary-accent: #bb790b; background: #fff8e7; }
+.study-visual .study-flow { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .85rem; }
+.study-flow li { position: relative; font-size: .9rem; }
+.study-flow li + li::before {
+  content: "→";
+  position: absolute;
+  right: calc(100% + .12rem);
+  top: 50%;
+  transform: translateY(-50%);
+  color: #42546c;
+}
+@media (max-width: 350px) {
+  .study-visual .study-flow { grid-auto-flow: row; gap: .95rem; }
+  .study-flow li + li::before {
+    content: "↓";
+    top: auto;
+    bottom: 100%;
+    right: 50%;
+    transform: translate(50%, .16rem);
+  }
+}

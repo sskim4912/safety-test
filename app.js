@@ -173,7 +173,7 @@ function selectAnswer(q, choice) {
   render();
   persist();
   get("feedback").focus();
-  if (incorrect) openStudy(q);
+  openStudy(q);
 }
 
 function explanationLine(parent, title, value, className) {
@@ -208,8 +208,8 @@ function renderVisual(parent, visual) {
   figure.className = "study-visual";
   const caption = document.createElement("figcaption");
   caption.textContent = visual.title;
-  const list = document.createElement(visual.layout === "formula" ? "ol" : "ul");
-  list.className = visual.layout === "formula" ? "study-formula" : "study-tiles";
+  const list = document.createElement(visual.layout === "cards" ? "ul" : "ol");
+  list.className = visual.layout === "cards" ? "study-tiles" : `study-${visual.layout}`;
   for (const item of visual.items) {
     const tile = document.createElement("li");
     tile.className = visualTones.includes(item.tone) ? `tone-${item.tone}` : "tone-blue";
@@ -307,7 +307,7 @@ function validId(value) {
 }
 
 function validVisual(visual) {
-  return !!visual && validText(visual.title) && ["cards", "formula"].includes(visual.layout) &&
+  return !!visual && validText(visual.title) && ["cards", "formula", "flow"].includes(visual.layout) &&
     Array.isArray(visual.items) && visual.items.length >= 1 && visual.items.length <= 6 &&
     visual.items.every(item => item && validText(item.label) && validText(item.text) &&
       (item.tone === undefined || visualTones.includes(item.tone)));
