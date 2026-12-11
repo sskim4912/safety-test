@@ -240,6 +240,7 @@ const EXAMS=[];
 <script src="data/20271201.js"></script>
 <script src="data/20271101.js"></script>
 <script src="data/20271001.js"></script>
+<script src="data/20270901.js"></script>
 <script>
 {
 const GOAL=5;
@@ -315,7 +316,7 @@ function render(){
   <div class="pic">${q.pic}</div>
   <div class="duo"><div class="box scene"><h4>장면으로 떠올리기</h4><p>${q.scene}</p></div><div class="box memo"><h4>한 줄 암기</h4><p>${q.memo}</p></div></div>
   <div class="chips"><b>같이 외우기</b>${q.rel.map(r=>`<span>${r}</span>`).join("")}</div>
-  ${hot(q)?`<p class="same">같은 주제 기출: <b>${hot(q).filter(o=>o!==q).map(o=>`${exName(exOf(o)).replace(/^\d+년 /,"")} ${o.n}번`).join(" · ")}</b></p>`:""}
+  ${hot(q)?(()=>{const L=hot(q).filter(o=>o!==q).map(o=>`${exName(exOf(o)).replace(/^\d+년 /,"")} ${o.n}번`);return `<p class="same">같은 주제 기출: <b>${L.slice(0,4).join(" · ")}</b>${L.length>4?` 외 ${L.length-4}문항`:""}</p>`})():""}
   <div class="det" id="det" ${open?"":"hidden"}>
    <h3>왜 ${C[q.a-1]}번이 정답인가</h3><ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
    <h3>다른 보기는 왜 아닌가</h3><ul>${q.why.map(s=>`<li>${s}</li>`).join("")}</ul>
