@@ -1,80 +1,68 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>안전 문제 공부</title>
-<style>
-  body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
-  h1 { font-size: 1.4em; }
-  .q { font-weight: bold; margin: 20px 0 12px; }
-  button.opt { display: block; width: 100%; text-align: left; padding: 12px; margin: 6px 0;
-               border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 1em; cursor: pointer; }
-  button.opt:hover { background: #f3f3f3; }
-  .correct { background: #d8f5d8 !important; border-color: #3a3 !important; }
-  .wrong { background: #f8d8d8 !important; border-color: #c33 !important; }
-  .exp { margin-top: 12px; padding: 12px; background: #f5f5f5; border-radius: 8px; display: none; }
-  .nav { margin-top: 20px; display: flex; justify-content: space-between; }
-  .nav button { padding: 8px 16px; font-size: 1em; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>건설안전기사 CBT</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-<h1>안전 문제 공부</h1>
-<div id="count"></div>
-<div class="q" id="question"></div>
-<div id="options"></div>
-<div class="exp" id="exp"></div>
-<div class="nav">
-  <button onclick="move(-1)">◀ 이전</button>
-  <button onclick="move(1)">다음 ▶</button>
-</div>
-
-<script>
-// ▼ 여기에 문제를 추가하세요. answer는 정답 번호(1부터 시작)
-const questions = [
-  {
-    q: "산업안전보건법상 안전보건표지 중 '금지표지'의 바탕색은?",
-    options: ["흰색", "노란색", "파란색", "녹색"],
-    answer: 1,
-    exp: "금지표지는 흰색 바탕에 빨간색 테두리와 사선을 사용합니다."
-  },
-  {
-    q: "예시 문제 2: 정답은 3번입니다.",
-    options: ["보기 1", "보기 2", "보기 3", "보기 4"],
-    answer: 3,
-    exp: "여기에 해설을 적으세요."
-  }
-];
-// ▲ 여기까지
-
-let i = 0;
-function show() {
-  const item = questions[i];
-  document.getElementById("count").textContent = `${i + 1} / ${questions.length}`;
-  document.getElementById("question").textContent = item.q;
-  const box = document.getElementById("options");
-  box.innerHTML = "";
-  const exp = document.getElementById("exp");
-  exp.style.display = "none";
-  item.options.forEach((text, n) => {
-    const b = document.createElement("button");
-    b.className = "opt";
-    b.textContent = `${n + 1}. ${text}`;
-    b.onclick = () => {
-      const btns = box.querySelectorAll("button");
-      btns[item.answer - 1].classList.add("correct");
-      if (n + 1 !== item.answer) b.classList.add("wrong");
-      exp.innerHTML = `<b>정답: ${item.answer}번</b><br>${item.exp}`;
-      exp.style.display = "block";
-    };
-    box.appendChild(b);
-  });
-}
-function move(d) {
-  i = (i + d + questions.length) % questions.length;
-  show();
-}
-show();
-</script>
+  <header>
+    <div class="wrap header">
+      <a class="brand" href="./">건설안전기사 <span>CBT</span></a>
+      <button id="import-open" type="button">문제집 등록</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <select id="exam" aria-label="문제집"></select>
+      <div class="modes" role="group" aria-label="풀이 방식">
+        <button id="all" aria-pressed="true">전체</button>
+        <button id="wrong" aria-pressed="false">오답</button>
+      </div>
+    </div>
+    <p id="storage-warning" role="status" hidden>기기에 저장할 수 없습니다. 이 페이지를 닫으면 이번 변경사항이 사라질 수 있습니다.</p>
+    <div class="study-grid">
+    <section class="card" aria-labelledby="question">
+      <div class="progress-row"><span id="position"></span><span id="progress-label"></span></div>
+      <progress id="progress" aria-label="응답 진행률"></progress>
+      <h1 id="question" tabindex="-1"></h1>
+      <fieldset id="options" aria-label="답안 선택"></fieldset>
+      <p id="feedback" role="status"></p>
+      <div class="actions">
+        <button class="primary" id="grade">채점</button>
+      </div>
+    </section>
+    <aside id="study-panel" class="card" aria-label="문항 해설" hidden></aside>
+    </div>
+  </main>
+  <footer>
+    <nav class="wrap navigation" aria-label="문항 이동">
+      <button id="prev">← 이전</button>
+      <button id="explain" aria-expanded="false" aria-controls="explanation-content">해설 보기</button>
+      <button id="next">다음 →</button>
+    </nav>
+  </footer>
+  <dialog id="explanation" aria-labelledby="explanation-title">
+    <div class="dialog-content">
+      <div class="dialog-header"><h2 id="explanation-title">해설</h2><form method="dialog"><button>닫기</button></form></div>
+      <div id="sheet-content"><div id="explanation-content"></div></div>
+    </div>
+  </dialog>
+  <dialog id="import" aria-labelledby="import-title">
+    <div class="dialog-content">
+      <div class="dialog-header"><h2 id="import-title">문제집 등록</h2><form method="dialog"><button>닫기</button></form></div>
+      <label for="pdf">PDF에서 검수용 텍스트 추출</label>
+      <input id="pdf" type="file" accept=".pdf,application/pdf">
+      <p class="muted">페이지별 텍스트와 마지막 페이지를 추출합니다. 스캔본은 OCR이 필요합니다.</p>
+      <a id="draft-download" hidden>추출 결과 다운로드</a>
+      <hr>
+      <label for="json">검수가 끝난 문제집 JSON 등록</label>
+      <input id="json" type="file" accept=".json,application/json">
+      <p><a id="sample-download" download="sample-exam.json">문제집 JSON 양식 다운로드</a></p>
+      <p id="import-status" role="status"></p>
+    </div>
+  </dialog>
 </body>
 </html>
