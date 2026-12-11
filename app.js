@@ -78,31 +78,35 @@ function render(focus = false) {
   get("wrong").setAttribute("aria-pressed", String(wrongMode));
   get("wrong").textContent = `오답 (${record().wrong.length})`;
   get("position").textContent = q ? `${index + 1} / ${list.length}문제` : "";
-  get("progress-label").textContent = q ? `채점 ${answered} / ${list.length}` : "";
+  get("progress-label").textContent = q ? `풀이 ${answered} / ${list.length}` : "";
   get("progress").max = list.length || 1;
   get("progress").value = answered;
   get("progress").hidden = !q;
   get("prev").disabled = index <= 0 || !q;
   get("next").disabled = !q || index + 1 >= list.length;
-  get("grade").disabled = !current?.choice || !!current.graded;
   get("explain").disabled = !q;
   get("question").textContent = q ? `${q.number}. ${q.question}` : "다시 풀 오답이 없습니다.";
   get("options").replaceChildren(...(q ? q.options.map((option, i) => {
-    const label = document.createElement("label");
-    label.className = "choice";
-    const input = document.createElement("input");
-    input.type = "radio";
-    input.name = "choice";
-    input.value = i + 1;
-    input.checked = current?.choice === i + 1;
-    input.disabled = !!current?.graded;
-    input.addEventListener("change", () => {
-      attempt(q).choice = i + 1;
-      get("grade").disabled = false;
-      if (!wrongMode) persist();
-    });
-    label.append(input, document.createTextNode(`${i + 1}. ${option}`));
-    return label;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.disabled = !!current?.graded;
+    const text = document.createElement("span");
+    text.textContent = `${"①②③④⑤⑥⑦⑧⑨⑩"[i] ?? (i + 1) + "."} ${option}`;
+    button.append(text);
+    if (current?.graded) {
+      const correct = i + 1 === q.answer;
+      const wrong = i + 1 === current.choice && !correct;
+      if (correct || wrong) {
+        button.classList.add(correct ? "choice-correct" : "choice-wrong");
+        const badge = document.createElement("span");
+        badge.className = "choice-badge";
+        badge.textContent = correct ? "정답" : "오답";
+        button.append(badge);
+      }
+    }
+    button.addEventListener("click", () => selectAnswer(q, i + 1));
+    return button;
   }) : []));
   let feedback = "";
   if (current?.graded) {
@@ -111,7 +115,10 @@ function render(focus = false) {
     else if (wrongMode) feedback = "정답입니다. 오답 목록에서 제외했습니다.";
     else feedback = "정답입니다.";
   }
-  get("feedback").textContent = feedback;
+  const banner = get("feedback");
+  banner.hidden = !feedback;
+  banner.textContent = feedback;
+  banner.classList.toggle("wrong-feedback", !!current?.graded && current.choice !== q.answer);
   if (focus) get("question").focus();
 }
 
@@ -151,20 +158,23 @@ get("exam").onchange = event => {
   render(true);
 };
 
-get("grade").onclick = () => {
-  const q = question();
-  if (!q) return;
+function selectAnswer(q, choice) {
+  if (question() !== q) return;
   const current = attempt(q);
-  if (!current.choice || current.graded) return;
+  if (current.graded) return;
+  current.choice = choice;
   current.graded = true;
   const progress = record();
   const wrong = new Set(progress.wrong);
-  if (current.choice !== q.answer) wrong.add(q.id);
+  const incorrect = choice !== q.answer;
+  if (incorrect) wrong.add(q.id);
   else if (wrongMode && !current.revealedBeforeGrade) wrong.delete(q.id);
   progress.wrong = [...wrong];
   render();
   persist();
-};
+  get("feedback").focus();
+  if (incorrect) openStudy(q);
+}
 
 function explanationLine(parent, title, value, className) {
   const line = document.createElement("p");
@@ -178,7 +188,7 @@ function explanationLine(parent, title, value, className) {
 function closeStudy() {
   const dialog = get("explanation");
   if (dialog.open) dialog.close();
-  get("study-panel").hidden = true;
+  get("study-placeholder").hidden = false;
   get("explanation-content").replaceChildren();
   get("explain").setAttribute("aria-expanded", "false");
   get("explain").textContent = "해설 보기";
@@ -222,6 +232,10 @@ get("explain").onclick = () => {
     get("explain").focus();
     return;
   }
+  openStudy(q);
+};
+
+function openStudy(q) {
   const current = attempt(q);
   if (!current.graded) {
     current.revealedBeforeGrade = true;
@@ -229,7 +243,15 @@ get("explain").onclick = () => {
   }
   const body = get("explanation-content");
   body.replaceChildren();
-  explanationLine(body, "최종 정답", `${q.answer}번 · ${q.options[q.answer - 1]}`);
+  const heading = document.createElement("div");
+  heading.className = "study-heading";
+  const title = document.createElement("h2");
+  title.textContent = `${q.number}번 암기 해설`;
+  const answer = document.createElement("strong");
+  answer.textContent = `정답 ${q.answer}번`;
+  heading.append(title, answer);
+  body.append(heading);
+  explanationLine(body, "정답 보기", q.options[q.answer - 1], "answer-text");
   const summary = document.createElement("div");
   summary.className = "study-summary";
   explanationLine(summary, "핵심", q.core ?? q.explanation, "study-core");
@@ -254,18 +276,26 @@ get("explain").onclick = () => {
   explanationLine(detail, "해설", q.explanation);
   explanationLine(detail, "확정 근거", q.evidence);
   explanationLine(detail, "출처", q.source);
+  if (index + 1 < questions().length) {
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "primary study-next";
+    next.textContent = "다음 문제 →";
+    next.onclick = () => move(1);
+    body.append(next);
+  }
 
   get("explain").setAttribute("aria-expanded", "true");
   get("explain").textContent = "해설 닫기";
   if (wideStudy.matches) {
     const panel = get("study-panel");
     panel.append(body);
-    panel.hidden = false;
+    get("study-placeholder").hidden = true;
     return;
   }
   get("sheet-content").append(body);
   get("explanation").showModal();
-};
+}
 
 function validText(value) {
   return typeof value === "string" && value.trim().length > 0;

@@ -29,12 +29,11 @@
       <progress id="progress" aria-label="응답 진행률"></progress>
       <h1 id="question" tabindex="-1"></h1>
       <fieldset id="options" aria-label="답안 선택"></fieldset>
-      <p id="feedback" role="status"></p>
-      <div class="actions">
-        <button class="primary" id="grade">채점</button>
-      </div>
+      <p id="feedback" role="status" tabindex="-1" hidden></p>
     </section>
-    <aside id="study-panel" class="card" aria-label="문항 해설" hidden></aside>
+    <aside id="study-panel" class="card" aria-label="문항 해설">
+      <p id="study-placeholder">해설 보기에서 정답과 암기 포인트를 확인할 수 있습니다.</p>
+    </aside>
     </div>
   </main>
   <footer>

@@ -16,7 +16,7 @@ function loginPage(status = 401, wrongPassword = false) {
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 1rem;
-      background: #f2f5fa; color: #17243a; font: 1rem/1.6 system-ui, sans-serif; }
+      background: #f2f5fa; color: #17243a; font: 1rem/1.6 "Malgun Gothic", "맑은 고딕", "MS Gothic", "Apple SD Gothic Neo", sans-serif; }
     main { width: min(100%, 25rem); background: white; border: 1px solid #d6dfec;
       border-radius: 1rem; padding: 1.5rem; }
     h1 { margin-top: 0; font-size: 1.4rem; }
