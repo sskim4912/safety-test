@@ -1,67 +1,364 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>건설안전기사 CBT</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>건설안전기사 CBT 화면 시안</title>
+<meta name="claude:search" content="건설안전기사 필기 기출문제 10문항을 아이패드 한 화면에서 한 문제씩 풀고, 보기를 누르면 정답, 핵심, 그림 도식, 장면 연상, 한 줄 암기, 같이 외울 개념이 바로 나오는 학습 화면 시안입니다. 상세 해설은 눌러야 바로 아래로 펼쳐지고, 틀린 문제는 오답노트에 모여 5번 맞혀야 졸업합니다. CBT 모의고사, 문제은행, 플래시카드, 오답노트 앱과 비슷합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: 차분하고 부드러운 공부 노트. 누르면 바로 답, 한눈에 들어오게.
+   IDEA: 현장 안전교육 플래시카드 — 앞면 문제, 뒷면은 그림으로 외우는 카드.
+   PICTURE: 문제마다 실제 표지·도구·달력·공식판을 그린 그림 도식.
+   COLOUR/TYPE: 흰 바탕, 깊은 남색 + 안전 노랑, 정답 초록/오답 장미. Pretendard.
+   LAYOUT: 아이패드 한 화면 고정. 가로는 좌 문제/우 답, 세로는 위 문제/아래 답. 페이지 스크롤 없음. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef2f7,#0f141c);--card:light-dark(#fff,#18202b);--ink:light-dark(#1c2738,#e8edf4);--soft:light-dark(#617085,#9aa8ba);
+ --line:light-dark(#dde4ed,#2a3445);--navy:light-dark(#1f437f,#93b5ef);--navyBg:light-dark(#e9f0fc,#1c2a44);
+ --yel:#f2c230;--yelBg:light-dark(#fff6d6,#3a3116);
+ --ok:light-dark(#1d8656,#5fd39b);--okBg:light-dark(#e6f6ed,#16322a);--no:light-dark(#c23d5a,#f08aa0);--noBg:light-dark(#fdebef,#3b1b24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="wrap header">
-      <a class="brand" href="./">건설안전기사 <span>CBT</span></a>
-      <button id="import-open" type="button">문제집 등록</button>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="toolbar">
-      <select id="exam" aria-label="문제집"></select>
-      <div class="modes" role="group" aria-label="풀이 방식">
-        <button id="all" aria-pressed="true">전체</button>
-        <button id="wrong" aria-pressed="false">오답</button>
-      </div>
-    </div>
-    <p id="storage-warning" role="status" hidden>기기에 저장할 수 없습니다. 이 페이지를 닫으면 이번 변경사항이 사라질 수 있습니다.</p>
-    <div class="study-grid">
-    <section class="card" aria-labelledby="question">
-      <div class="progress-row"><span id="position"></span><span id="progress-label"></span></div>
-      <progress id="progress" aria-label="응답 진행률"></progress>
-      <h1 id="question" tabindex="-1"></h1>
-      <fieldset id="options" aria-label="답안 선택"></fieldset>
-      <p id="feedback" role="status" tabindex="-1" hidden></p>
-    </section>
-    <aside id="study-panel" class="card" aria-label="문항 해설">
-      <p id="study-placeholder">보기를 선택하면 이곳에 채점 결과와 해설이 표시됩니다.</p>
-    </aside>
-    </div>
-  </main>
-  <footer>
-    <nav class="wrap navigation" aria-label="문항 이동">
-      <button id="prev">← 이전</button>
-      <button id="explain" aria-expanded="false" aria-controls="explanation-content">해설 보기</button>
-      <button id="next">다음 →</button>
-    </nav>
-  </footer>
-  <dialog id="explanation" aria-labelledby="explanation-title">
-    <div class="dialog-content">
-      <div class="dialog-header"><h2 id="explanation-title">해설</h2><form method="dialog"><button>닫기</button></form></div>
-      <div id="sheet-content"><div id="explanation-content"></div></div>
-    </div>
-  </dialog>
-  <dialog id="import" aria-labelledby="import-title">
-    <div class="dialog-content">
-      <div class="dialog-header"><h2 id="import-title">문제집 등록</h2><form method="dialog"><button>닫기</button></form></div>
-      <label for="pdf">PDF에서 검수용 텍스트 추출</label>
-      <input id="pdf" type="file" accept=".pdf,application/pdf">
-      <p class="muted">페이지별 텍스트와 마지막 페이지를 추출합니다. 스캔본은 OCR이 필요합니다.</p>
-      <a id="draft-download" hidden>추출 결과 다운로드</a>
-      <hr>
-      <label for="json">검수가 끝난 문제집 JSON 등록</label>
-      <input id="json" type="file" accept=".json,application/json">
-      <p><a id="sample-download" download="sample-exam.json">문제집 JSON 양식 다운로드</a></p>
-      <p id="import-status" role="status"></p>
-    </div>
-  </dialog>
+
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left))}
+.top .row{display:flex;align-items:center;gap:14px}
+.brand{font-weight:700;font-size:17px;line-height:1.3}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.exsel{position:relative;margin-right:auto}
+.exsel select{appearance:none;-webkit-appearance:none;min-height:44px;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 38px 0 14px;max-width:min(52vw,420px)}
+.exsel::after{content:"▾";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--soft);pointer-events:none}
+.rbtn{min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:12px;padding:0 12px;font-size:14px;font-weight:700}
+.modal{position:fixed;inset:0;z-index:20;background:#0008;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;width:min(100%,440px);display:grid;gap:10px;font-size:16px}
+.mbox h2{margin:0;font-size:20px;font-weight:700}
+.mbox p{margin:0 0 6px;color:var(--soft);line-height:1.5}
+.mbox button{min-height:52px;border-radius:14px;font-size:16px;font-weight:700;border:0}
+.mbox .danger{background:var(--no);color:#fff}
+.mbox .ghost{background:var(--bg);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;z-index:21}
+.toast[hidden]{display:none}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;min-height:42px;padding:0 18px;font-size:15px;font-weight:600;color:var(--soft);display:flex;align-items:center}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--navy);box-shadow:0 1px 3px #0002}
+.seg #mWrong[aria-pressed=true]{background:var(--no);color:#fff}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:var(--no);color:#fff;font-size:13px;margin-left:6px;padding:0 6px}
+#mWrong[aria-pressed=true] .badge{background:#fff;color:var(--no)}
+.bar{margin-top:7px;height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--navy);border-radius:9px;transition:width .3s}
+</style>
+<header class="top">
+ <div class="row">
+  <div class="brand">건설안전기사 CBT<small id="pos"></small></div>
+  <label class="exsel"><span class="sr" hidden>회차 선택</span><select id="ex" aria-label="회차 선택"></select></label>
+  <button class="rbtn" id="rOpen" type="button">기록 초기화</button>
+  <div class="seg" role="group" aria-label="풀이 모드">
+   <button id="mAll" aria-pressed="true">전체</button>
+   <button id="mWrong" aria-pressed="false">오답노트<span class="badge" id="wc">0</span></button>
+  </div>
+ </div>
+ <div class="bar"><i id="bar"></i></div>
+</header>
+
+<style>
+/* 글씨 3단계: 큰 글씨 1.18em(문제·핵심·결과) / 본문 1em(보기·설명) / 작은 글씨 .82em(라벨). 두께는 보통 400, 강조 700 두 가지만. */
+main{padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left));display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr);min-height:0}
+@media (orientation:landscape) and (min-width:820px){main{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr)}}
+.card{--k:1;font-size:calc(17px * var(--k));line-height:1.5;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;overflow-y:auto;min-height:0;display:flex;flex-direction:column}
+@media not ((orientation:landscape) and (min-width:820px)){#qc{max-height:50dvh}}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.5em}
+.tag{font-size:.82em;font-weight:700;color:var(--navy);background:var(--navyBg);border-radius:8px;padding:.1em .6em}
+.tag.w{color:var(--no);background:var(--noBg)}
+.qt{font-size:1.18em;font-weight:700;line-height:1.45;margin:0 0 .7em;text-wrap:pretty}
+.opts{display:grid;gap:.5em}
+.opt{display:flex;align-items:center;gap:.7em;width:100%;min-height:3.1em;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.45em .8em;font-size:1em;font-weight:400;line-height:1.4;transition:border-color .15s,background .15s}
+.opt b{flex:none;display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--bg);font-weight:700;font-size:.9em}
+.opt span{flex:1}
+.opt em{flex:none;font-style:normal;font-size:.82em;font-weight:700;color:#fff;border-radius:8px;padding:.15em .55em}
+.opt.ok{border-color:var(--ok);background:var(--okBg)}.opt.ok b,.opt.ok em{background:var(--ok);color:#fff}.opt.ok span{font-weight:700}
+.opt.no{border-color:var(--no);background:var(--noBg)}.opt.no b,.opt.no em{background:var(--no);color:#fff}
+.opt.dim{opacity:.45}
+.note{font-size:.82em;color:var(--soft);margin:auto 0 0;padding-top:.7em}
+</style>
+<main id="main">
+ <section class="card" id="qc" aria-labelledby="qt">
+  <div class="tags" id="tags"></div>
+  <h1 class="qt" id="qt" tabindex="-1"></h1>
+  <div class="opts" id="opts" role="group" aria-label="보기"></div>
+  <p class="note">해설은 새로 작성</p>
+ </section>
+
+<style>
+.wait{flex:1;display:grid;place-items:center;text-align:center;color:var(--soft);font-size:1em}
+.res{display:flex;align-items:center;gap:.5em;font-weight:700;font-size:1.18em;margin-bottom:.45em;flex-wrap:wrap;flex:none}
+.res i{font-style:normal;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;color:#fff;font-size:.9em}
+.res.ok{color:var(--ok)}.res.ok i{background:var(--ok)}.res.no{color:var(--no)}.res.no i{background:var(--no)}
+.grad{margin-left:auto;font-size:.7em;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:6px}
+.dots{display:flex;gap:4px}.dots u{width:11px;height:11px;border-radius:50%;background:var(--line);text-decoration:none}.dots u.on{background:var(--ok)}
+.core{flex:none;font-size:1.18em;font-weight:700;line-height:1.4;background:var(--yelBg);border-left:6px solid var(--yel);border-radius:12px;padding:.45em .7em;margin:0 0 .55em}
+.pic{flex:1 1 0;min-height:7em;display:flex;align-items:center;justify-content:center;background:#fbfcfe;border:1px solid var(--line);border-radius:16px;padding:6px;margin-bottom:.55em}
+.pic svg{display:block;width:100%;height:100%;font-family:inherit}
+.duo{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.55em;margin-bottom:.55em}
+@media (max-width:560px){.duo{grid-template-columns:1fr}}
+.box{border-radius:14px;padding:.5em .7em;font-size:1em;line-height:1.45}
+.box p{margin:0}
+.box h4{margin:0 0 .15em;font-size:.82em;font-weight:700}
+.scene{background:var(--navyBg)}.scene h4{color:var(--navy)}
+.memo{background:var(--okBg)}.memo h4{color:var(--ok)}.memo p{font-weight:700}
+.chips{flex:none;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.6em;font-size:.82em}
+.chips b{font-weight:700;color:var(--soft);align-self:center;margin-right:2px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.2em .7em}
+.dbtn{flex:none;width:100%;min-height:48px;border:2px solid var(--navy);color:var(--navy);background:var(--card);border-radius:14px;font-weight:700;font-size:1em;display:flex;align-items:center;justify-content:center;gap:8px}
+.dbtn[aria-expanded=true]{background:var(--navy);color:var(--card)}
+.dbtn i{font-style:normal;transition:transform .2s}.dbtn[aria-expanded=true] i{transform:rotate(180deg)}
+.det{flex:1 1 0;min-height:0;font-size:1em;line-height:1.55;margin-bottom:.6em}
+.det h3{font-size:1em;font-weight:700;color:var(--navy);margin:.6em 0 .2em}
+.det h3:first-child{margin-top:0}
+.det ol,.det ul{margin:0;padding-left:1.3em}.det li{margin:1px 0}
+.det .src{font-size:.82em;color:var(--soft);background:var(--bg);border-radius:10px;padding:.4em .7em;margin:.6em 0 0}
+#ac.open .pic,#ac.open .duo,#ac.open .chips{display:none}
+.empty{flex:1;display:grid;place-content:center;text-align:center;gap:8px}
+.empty h2{font-size:1.18em;font-weight:700;margin:0}.empty p{color:var(--soft);margin:0 0 10px}
+.pbtn{min-height:52px;border:0;border-radius:14px;background:var(--navy);color:var(--card);font-weight:700;padding:0 24px;font-size:1em;justify-self:center}
+</style>
+ <section class="card" id="ac" aria-live="polite"></section>
+</main>
+<div class="modal" id="rModal" hidden role="dialog" aria-modal="true" aria-labelledby="rTitle">
+ <div class="mbox">
+  <h2 id="rTitle">기록 초기화</h2>
+  <p>오답노트와 틀린 횟수를 지웁니다. 지운 기록은 되돌릴 수 없습니다.</p>
+  <button class="danger" id="rThis" type="button"></button>
+  <button class="danger" id="rAll" type="button"></button>
+  <button class="ghost" id="rCancel" type="button">취소</button>
+ </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<style>
+.nav{background:var(--card);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr 2.2fr;gap:10px}
+.nav button{min-height:58px;border-radius:16px;font-size:17px;font-weight:700;border:0}
+#prev{background:var(--bg);border:1px solid var(--line)}
+#next{background:var(--navy);color:var(--card)}
+.nav button:disabled{opacity:.4}
+</style>
+<nav class="nav" aria-label="문제 이동">
+ <button id="prev">◀ 이전</button>
+ <button id="next">다음 문제 ▶</button>
+</nav>
+
+<script>
+// ── 공통: 그림 틀 (회차 데이터 파일이 사용)
+const T='font-weight="700" text-anchor="middle"';
+const TONE={red:["#fde5e5","#b01f1f"],yel:["#fff3c4","#7a5a00"],blu:["#e1ebfd","#1f4aa0"],grn:["#e2f5ea","#17704a"],gry:["#eef1f5","#465366"]};
+// 그림 틀 1: 두 갈래 분류 (hit = 정답 보기 위치)
+function split(title,cols){
+ const rows=Math.max(...cols.map(c=>c.items.length)),H=74+rows*29;
+ let s=`<svg viewBox="0 0 440 ${H}" role="img" aria-label="${title}"><text x="220" y="20" font-size="15" ${T} fill="#1c2738">${title}</text>`;
+ cols.forEach((c,ci)=>{const x=8+ci*216,[bg,fg]=TONE[c.tone];
+  s+=`<rect x="${x}" y="32" width="208" height="${H-38}" rx="12" fill="${bg}"/><text x="${x+104}" y="56" font-size="17" ${T} fill="${fg}">${c.h}</text>`;
+  c.items.forEach((it,i)=>{const y=84+i*30,hit=c.hit===i;
+   if(hit)s+=`<rect x="${x+8}" y="${y-19}" width="192" height="27" rx="8" fill="#fff" stroke="#c23d5a" stroke-width="3"/>`;
+   s+=`<text x="${x+104}" y="${y}" font-size="16" text-anchor="middle" font-weight="${hit?700:500}" fill="${hit?"#c23d5a":fg}">${it}</text>`});
+ });
+ return s+`</svg>`;
+}
+// 그림 틀 2: O/X 점검표 (o=맞는 설명, hit=정답 보기)
+function check(title,rows){
+ const H=40+rows.length*38;
+ let s=`<svg viewBox="0 0 440 ${H}" role="img" aria-label="${title}"><text x="14" y="22" font-size="15" font-weight="700" fill="#1c2738">${title}</text>`;
+ rows.forEach(([no,txt,o,hit],i)=>{const y=36+i*38,c=o?"#1d8656":"#c23d5a";
+  s+=`<rect x="6" y="${y}" width="428" height="32" rx="9" fill="${hit?(o?"#e2f5ea":"#fde5e5"):"#f4f6f9"}" ${hit?`stroke="${c}" stroke-width="2.5"`:""}/>
+  <circle cx="26" cy="${y+16}" r="11" fill="${c}"/><text x="26" y="${y+21}" font-size="14" ${T} fill="#fff">${o?"O":"X"}</text>
+  <text x="46" y="${y+21}" font-size="15" font-weight="${hit?700:500}" fill="#1c2738">${no} ${txt}</text>${hit?`<text x="424" y="${y+21}" font-size="13" font-weight="700" text-anchor="end" fill="${c}">정답</text>`:""}`});
+ return s+`</svg>`;
+}
+// 그림 틀 3: 지붕과 기둥 (원칙 묶음 + 가짜 기둥)
+function pillars(roof,items,fake){
+ const n=items.length,w=300/n;
+ let s=`<svg viewBox="0 0 440 170" role="img" aria-label="${roof}: ${items.join(", ")}. ${fake}는 해당 없음"><path d="M20 52 170 12 320 52Z" fill="#1f437f"/><text x="170" y="44" font-size="16" ${T} fill="#fff">${roof}</text>`;
+ items.forEach((t,i)=>{const x=24+i*w;s+=`<rect x="${x+6}" y="58" width="${w-12}" height="84" rx="6" fill="#e9f0fc" stroke="#1f437f" stroke-width="2"/><text x="${x+w/2}" y="96" font-size="22" ${T} fill="#1f437f">${t[0]}</text><text x="${x+w/2}" y="124" font-size="12.5" text-anchor="middle" fill="#1c2738">${t.slice(0,4)}</text>`});
+ s+=`<rect x="20" y="142" width="300" height="10" rx="3" fill="#1f437f"/>`;
+ s+=`<g transform="translate(380,98)"><rect x="-48" y="-40" width="96" height="84" rx="6" fill="#fde5e5" stroke="#c23d5a" stroke-width="2" stroke-dasharray="5 4"/><path d="M-30-30 30 34M30-30-30 34" stroke="#c23d5a" stroke-width="3" opacity=".25"/><text y="-6" font-size="15" ${T} fill="#c23d5a">${fake.slice(0,4)}</text><text y="16" font-size="15" ${T} fill="#c23d5a">${fake.slice(4)}</text></g>`;
+ return s+`<text x="380" y="160" font-size="13" ${T} fill="#c23d5a">가짜 기둥 = 정답</text></svg>`;
+}
+// 그림 틀 4: 계산판 (식 → 결과)
+function calc(title,expr,sub,res){
+ return `<svg viewBox="0 0 440 170" role="img" aria-label="${title}: ${expr} ${res}"><rect x="4" y="4" width="432" height="162" rx="14" fill="#e9f0fc"/>
+ <text x="220" y="34" font-size="16" ${T} fill="#1f437f">${title}</text>
+ <text x="220" y="78" font-size="21" ${T} fill="#1c2738">${expr}</text>
+ <text x="220" y="104" font-size="14" text-anchor="middle" fill="#617085">${sub}</text>
+ <text x="220" y="148" font-size="32" ${T} fill="#1d8656">${res}</text></svg>`;
+}
+// 그림 틀 5: 순서 흐름 (hit = 정답 단계)
+function flow(title,items,hit){
+ const n=items.length,w=420/n;
+ let s=`<svg viewBox="0 0 440 160" role="img" aria-label="${title}: ${items.map(i=>i[0]).join(" → ")}"><text x="220" y="22" font-size="15" ${T} fill="#1c2738">${title}</text>`;
+ items.forEach(([t,d],i)=>{const cx=10+w*i+w/2,h=i===hit;
+  s+=`<circle cx="${cx}" cy="74" r="${Math.min(36,w/2-8)}" fill="${h?"#fde5e5":"#e9f0fc"}" stroke="${h?"#c23d5a":"#1f437f"}" stroke-width="${h?4:2}"/>
+  <text x="${cx}" y="81" font-size="${t.length>3?15:19}" ${T} fill="${h?"#c23d5a":"#1f437f"}">${t}</text>
+  <text x="${cx}" y="134" font-size="13.5" text-anchor="middle" font-weight="${h?700:500}" fill="${h?"#c23d5a":"#465366"}">${d}</text>`;
+  if(i<n-1)s+=`<text x="${10+w*(i+1)}" y="81" font-size="18" ${T} fill="#8090a5">→</text>`});
+ if(hit!=null)s+=`<text x="${10+w*hit+w/2}" y="154" font-size="12.5" ${T} fill="#c23d5a">▲ 정답</text>`;
+ return s+`</svg>`;
+}
+// 그림 틀 6: 숫자 카드 (법정 수치 등, hit = 강조 카드)
+function nums(title,items,hit){
+ const n=items.length,w=424/n;
+ let s=`<svg viewBox="0 0 440 150" role="img" aria-label="${title}: ${items.map(i=>i[1]+" "+i[0]).join(", ")}"><text x="220" y="22" font-size="15" ${T} fill="#1c2738">${title}</text>`;
+ items.forEach(([big,lab],i)=>{const x=8+w*i,h=i===hit;
+  s+=`<rect x="${x+4}" y="36" width="${w-8}" height="104" rx="12" fill="${h?"#fff3c4":"#eef1f5"}" stroke="${h?"#e0a800":"none"}" stroke-width="3"/>
+  <text x="${x+w/2}" y="88" font-size="${big.length>6?20:26}" ${T} fill="${h?"#7a5a00":"#1c2738"}">${big}</text>
+  <text x="${x+w/2}" y="120" font-size="13.5" text-anchor="middle" fill="#465366">${lab}</text>`});
+ return s+`</svg>`;
+}
+
+const EXAMS=[];
+</script>
+<script src="data/20271201.js"></script>
+<script>
+{
+const GOAL=5;
+const KEY="cbt-wrong-v2";
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object"&&!Array.isArray(v))return v;
+ const old=JSON.parse(localStorage.getItem("cbt-wrong-v1")||"[]");const o={};(Array.isArray(old)?old:[]).forEach(id=>o[id]=0);return o}catch(e){return{}}}
+const MKEY="cbt-miss-v1";
+function loadM(){try{const v=JSON.parse(localStorage.getItem(MKEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){return{}}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(W));localStorage.setItem(MKEY,JSON.stringify(X))}catch(e){}};
+let W=load(),X=loadM(),mode="all",idx=0,picked=null,open=false,grad=null;
+const $=id=>document.getElementById(id);
+const C="①②③④";
+const inW=id=>Object.prototype.hasOwnProperty.call(W,id);
+// 회차 목록: PDF 파일이 추가될 때마다 여기에 한 줄씩 늘어납니다
+const ALL=EXAMS.flatMap(e=>e.q);
+if(!EXAMS.length)EXAMS.push({id:"none",name:"문제 없음",q:[]});
+const exOf=q=>q.id.split("_")[0];
+const exName=id=>(EXAMS.find(e=>e.id===id)||{}).name||id;
+const PKEY="cbt-pos-v1";
+let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||"{}")||{}}catch(e){}
+let ex=EXAMS.some(e=>e.id===P.ex)||P.ex==="all"?P.ex:EXAMS[0].id;
+const savePos=()=>{try{P.ex=ex;P[ex+"|"+mode]=idx;localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
+const base=()=>ex==="all"?ALL:(EXAMS.find(e=>e.id===ex)||EXAMS[0]).q;
+const list=()=>mode==="all"?base():base().filter(q=>inW(q.id));
+function exOptions(){
+ const cnt=qs=>qs.filter(q=>inW(q.id)).length;
+ $("ex").innerHTML=EXAMS.map(e=>{const w=cnt(e.q);return `<option value="${e.id}">${e.name} · ${e.q.length}문항${w?` · 오답 ${w}`:""}</option>`}).join("")
+  +(EXAMS.length>1?`<option value="all">모든 회차 · ${ALL.length}문항${cnt(ALL)?` · 오답 ${cnt(ALL)}`:""}</option>`:"")
+  +`<option disabled>다른 회차는 문제를 넣으면 추가됩니다</option>`;
+ $("ex").value=ex;
+}
+const dots=c=>`<span class="dots">${Array.from({length:GOAL},(_,i)=>`<u class="${i<c?"on":""}"></u>`).join("")}</span>`;
+
+// 한 화면에 다 들어오도록: 넘치면 글씨를 조금씩 줄임 (최소 78%)
+function fit(el){let k=1;el.style.setProperty("--k",k);while(el.scrollHeight>el.clientHeight+1&&k>0.78){k=Math.round((k-0.03)*100)/100;el.style.setProperty("--k",k)}}
+function fitAll(){fit($("qc"));fit($("ac"))}
+function render(){
+ exOptions();
+ $("wc").textContent=base().filter(q=>inW(q.id)).length;
+ $("mAll").setAttribute("aria-pressed",mode==="all");
+ $("mWrong").setAttribute("aria-pressed",mode==="wrong");
+ const L=list();
+ if(!L.length){
+  $("pos").textContent=`오답 0개`;$("bar").style.width="100%";
+  $("tags").innerHTML="";$("qt").textContent="남은 오답이 없습니다";$("opts").innerHTML="";
+  $("ac").innerHTML=`<div class="empty"><h2>오답을 모두 졸업했어요</h2><p>전체 문제로 한 바퀴 더 돌아보세요.</p><button class="pbtn" id="goAll">전체 문제로</button></div>`;
+  $("goAll").onclick=()=>setMode("all");$("prev").disabled=$("next").disabled=true;$("ac").classList.remove("open");fitAll();return;
+ }
+ if(idx>=L.length)idx=0;
+ const q=L[idx];
+ $("prev").disabled=idx===0;$("next").disabled=false;
+ $("pos").textContent=`${idx+1} / ${L.length}${mode==="wrong"?" · 오답노트":""}`;savePos();
+ $("bar").style.width=((idx+1)/L.length*100)+"%";
+ $("tags").innerHTML=`<span class="tag">${exName(exOf(q))} · ${q.n}번</span>${q.pdf!==q.a?`<span class="tag w">검토 필요</span>`:""}${inW(q.id)?`<span class="tag w">오답노트 ${W[q.id]}/${GOAL}</span>`:""}${X[q.id]?`<span class="tag w">틀린 횟수 ${X[q.id]}회</span>`:""}`;
+ $("qt").textContent=`${q.n}. ${q.q}`;
+ $("opts").innerHTML=q.o.map((t,i)=>{
+  const n=i+1;let cls="",mark="";
+  if(picked!==null){if(n===q.a){cls="ok";mark="<em>정답</em>"}else if(n===picked){cls="no";mark="<em>내 답</em>"}else cls="dim"}
+  return `<button class="opt ${cls}" data-n="${n}"><b>${n}</b><span>${t}</span>${mark}</button>`;
+ }).join("");
+ if(picked===null){$("ac").classList.remove("open");$("ac").innerHTML=`<div class="wait">보기를 누르면<br>정답 · 그림 · 암기법이<br>여기에 바로 나옵니다</div>`;fitAll();return}
+ const ok=picked===q.a;
+ let g="";
+ const miss=X[q.id]?` · 누적 ${X[q.id]}번 틀림`:"";
+ if(grad)g=`<span class="grad">오답노트 졸업!${miss}</span>`;
+ else if(inW(q.id))g=`<span class="grad">졸업까지 ${dots(W[q.id])} ${W[q.id]}/${GOAL}${miss}</span>`;
+ $("ac").innerHTML=`
+  <div class="res ${ok?"ok":"no"}"><i>${ok?"○":"✕"}</i>${ok?"정답!":`정답은 ${C[q.a-1]}번`}${g}</div>
+  <p class="core">${q.core}</p>
+  <div class="pic">${q.pic}</div>
+  <div class="duo"><div class="box scene"><h4>장면으로 떠올리기</h4><p>${q.scene}</p></div><div class="box memo"><h4>한 줄 암기</h4><p>${q.memo}</p></div></div>
+  <div class="chips"><b>같이 외우기</b>${q.rel.map(r=>`<span>${r}</span>`).join("")}</div>
+  <div class="det" id="det" ${open?"":"hidden"}>
+   <h3>왜 ${C[q.a-1]}번이 정답인가</h3><ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+   <h3>다른 보기는 왜 아닌가</h3><ul>${q.why.map(s=>`<li>${s}</li>`).join("")}</ul>
+   <p class="src">근거: ${q.src}<br>정답 확인: PDF 정답 ${C[q.pdf-1]} · 풀이 ${C[q.a-1]} ${q.pdf===q.a?"→ 일치":"→ 불일치 (검토 필요)"}</p>
+  </div>
+  <button class="dbtn" id="dbtn" aria-expanded="${open}" aria-controls="det">${open?"그림 · 암기 카드로 돌아가기":"상세 해설 보기"} <i>▼</i></button>`;
+ $("ac").scrollTop=0;
+ $("ac").classList.toggle("open",open);
+ $("dbtn").onclick=()=>{open=!open;render()};
+ fitAll();
+}
+
+function pick(n){
+ if(picked!==null)return;
+ const q=list()[idx];picked=n;grad=null;
+ if(n===q.a){if(inW(q.id)){W[q.id]++;if(W[q.id]>=GOAL)grad=q.id}}
+ else{W[q.id]=0;X[q.id]=(X[q.id]||0)+1}
+ save();render();
+}
+function go(d){
+ let removed=false;
+ if(grad){delete W[grad];save();removed=mode==="wrong";grad=null}
+ picked=null;open=false;
+ const L=list();if(!L.length){idx=0;render();return}
+ if(d>0){if(!removed)idx++;if(idx>=L.length)idx=0}else idx=Math.max(0,idx-1);
+ render();$("qt").focus({preventScroll:true});
+}
+function setMode(m){if(grad){delete W[grad];save();grad=null}mode=m;idx=+(P[ex+"|"+m]||0);picked=null;open=false;render()}
+function setEx(v){if(grad){delete W[grad];save();grad=null}ex=v;idx=+(P[ex+"|"+mode]||0);picked=null;open=false;render();$("qt").focus({preventScroll:true})}
+
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)pick(+b.dataset.n)});
+$("next").onclick=()=>go(1);$("prev").onclick=()=>go(-1);
+$("ex").onchange=e=>setEx(e.target.value);
+// 기록 초기화: 이 회차만 / 모든 회차
+const recCount=qs=>{const ids=qs.map(q=>q.id);return {w:ids.filter(inW).length,x:ids.filter(id=>X[id]).length}};
+function openReset(){
+ const cur=base(),c=recCount(cur),a=recCount(ALL);
+ const nm=ex==="all"?"모든 회차":exName(ex);
+ $("rThis").textContent=`${nm}만 지우기 (오답 ${c.w} · 틀린 기록 ${c.x})`;
+ $("rThis").hidden=ex==="all";
+ $("rAll").textContent=`모든 회차 지우기 (오답 ${a.w} · 틀린 기록 ${a.x})`;
+ $("rModal").hidden=false;$("rCancel").focus();
+}
+const closeReset=()=>{$("rModal").hidden=true;$("rOpen").focus()};
+let tt;function toast(m){$("toast").textContent=m;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,2200)}
+function resetIds(qs,label){qs.forEach(q=>{delete W[q.id];delete X[q.id]});grad=null;picked=null;open=false;save();closeReset();render();toast(`${label} 기록을 지웠습니다`)}
+$("rOpen").onclick=openReset;$("rCancel").onclick=closeReset;
+$("rModal").onclick=e=>{if(e.target.id==="rModal")closeReset()};
+$("rThis").onclick=()=>resetIds(base(),ex==="all"?"모든 회차":exName(ex));
+$("rAll").onclick=()=>resetIds(ALL,"모든 회차");
+$("mAll").onclick=()=>setMode("all");$("mWrong").onclick=()=>setMode("wrong");
+document.addEventListener("keydown",e=>{
+ if(!$("rModal").hidden){if(e.key==="Escape")closeReset();return}
+ if(/^[1-4]$/.test(e.key))pick(+e.key);else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);
+});
+let sx=0,sy=0;const M=$("main");
+M.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+M.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
+idx=+(P[ex+"|"+mode]||0);
+render();
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fitAll,120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+}
+</script>
 </body>
 </html>
