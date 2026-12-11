@@ -78,6 +78,8 @@ main{padding:12px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-ar
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.5em}
 .tag{font-size:.82em;font-weight:700;color:var(--navy);background:var(--navyBg);border-radius:8px;padding:.1em .6em}
 .tag.w{color:var(--no);background:var(--noBg)}
+.tag.hot{color:#7a5a00;background:#fff3c4}
+.same{font-size:.82em;color:var(--soft);margin:-.3em 0 .6em}.same b{color:var(--ink)}
 .qt{font-size:1.18em;font-weight:700;line-height:1.45;margin:0 0 .7em;text-wrap:pretty}
 .opts{display:grid;gap:.5em}
 .opt{display:flex;align-items:center;gap:.7em;width:100%;min-height:3.1em;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.45em .8em;font-size:1em;font-weight:400;line-height:1.4;transition:border-color .15s,background .15s}
@@ -210,13 +212,25 @@ function flow(title,items,hit){
  if(hit!=null)s+=`<text x="${10+w*hit+w/2}" y="154" font-size="12.5" ${T} fill="#c23d5a">▲ 정답</text>`;
  return s+`</svg>`;
 }
+// 그림 틀 7: 안전보건표지 4색 (hit = 정답 색 0빨강 1노랑 2파랑 3녹색)
+function signs(hit){
+ const X=[55,165,275,385],L=[["빨강 · 금지","#b01f1f"],["노랑 · 경고","#7a5a00"],["파랑 · 지시","#1f4aa0"],["녹색 · 안내","#17704a"]];
+ return `<svg viewBox="0 0 440 150" role="img" aria-label="안전보건표지 색: 빨강 금지, 노랑 경고, 파랑 지시, 녹색 안내">
+ <rect x="${X[hit]-56}" y="6" width="112" height="120" rx="14" fill="none" stroke="#1c2738" stroke-width="3" stroke-dasharray="6 5"/>
+ <g transform="translate(55,58)"><circle r="38" fill="#fff" stroke="#d62828" stroke-width="9"/><line x1="-27" y1="-27" x2="27" y2="27" stroke="#d62828" stroke-width="9"/></g>
+ <g transform="translate(165,58)"><path d="M0-40 44 36H-44Z" fill="#f2c230" stroke="#1c2738" stroke-width="5" stroke-linejoin="round"/><text y="28" font-size="40" ${T} fill="#1c2738">!</text></g>
+ <g transform="translate(275,58)"><circle r="40" fill="#1f5fbf"/><text y="9" font-size="22" ${T} fill="#fff">착용</text></g>
+ <g transform="translate(385,58)"><rect x="-38" y="-38" width="76" height="76" rx="6" fill="#1d8a4e"/><path d="M-18 0h30m-12-14 14 14-14 14" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <g font-size="17" ${T}>${L.map((l,i)=>`<text x="${X[i]}" y="122" fill="${l[1]}">${l[0]}</text>`).join("")}</g>
+ <text x="${X[hit]}" y="146" font-size="13" ${T} fill="#1c2738">▲ 정답</text></svg>`;
+}
 // 그림 틀 6: 숫자 카드 (법정 수치 등, hit = 강조 카드)
 function nums(title,items,hit){
  const n=items.length,w=424/n;
  let s=`<svg viewBox="0 0 440 150" role="img" aria-label="${title}: ${items.map(i=>i[1]+" "+i[0]).join(", ")}"><text x="220" y="22" font-size="15" ${T} fill="#1c2738">${title}</text>`;
  items.forEach(([big,lab],i)=>{const x=8+w*i,h=i===hit;
   s+=`<rect x="${x+4}" y="36" width="${w-8}" height="104" rx="12" fill="${h?"#fff3c4":"#eef1f5"}" stroke="${h?"#e0a800":"none"}" stroke-width="3"/>
-  <text x="${x+w/2}" y="88" font-size="${big.length>6?20:26}" ${T} fill="${h?"#7a5a00":"#1c2738"}">${big}</text>
+  <text x="${x+w/2}" y="88" font-size="${Math.min(26,Math.floor((w-18)/Math.max(1,[...big].reduce((a,c)=>a+(/[\x00-\x7f]/.test(c)?0.6:1),0))))}" ${T} fill="${h?"#7a5a00":"#1c2738"}">${big}</text>
   <text x="${x+w/2}" y="120" font-size="13.5" text-anchor="middle" fill="#465366">${lab}</text>`});
  return s+`</svg>`;
 }
@@ -224,6 +238,7 @@ function nums(title,items,hit){
 const EXAMS=[];
 </script>
 <script src="data/20271201.js"></script>
+<script src="data/20271101.js"></script>
 <script>
 {
 const GOAL=5;
@@ -242,6 +257,9 @@ const ALL=EXAMS.flatMap(e=>e.q);
 if(!EXAMS.length)EXAMS.push({id:"none",name:"문제 없음",q:[]});
 const exOf=q=>q.id.split("_")[0];
 const exName=id=>(EXAMS.find(e=>e.id===id)||{}).name||id;
+// 같은 주제(tag)가 여러 회차·문항에 나오면 '자주 나옴' 표시
+const TAGS={};EXAMS.forEach(e=>e.q.forEach(q=>{if(q.tag)(TAGS[q.tag]=TAGS[q.tag]||[]).push(q)}));
+const hot=q=>q.tag&&TAGS[q.tag]&&TAGS[q.tag].length>1?TAGS[q.tag]:null;
 const PKEY="cbt-pos-v1";
 let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||"{}")||{}}catch(e){}
 let ex=EXAMS.some(e=>e.id===P.ex)||P.ex==="all"?P.ex:EXAMS[0].id;
@@ -277,7 +295,7 @@ function render(){
  $("prev").disabled=idx===0;$("next").disabled=false;
  $("pos").textContent=`${idx+1} / ${L.length}${mode==="wrong"?" · 오답노트":""}`;savePos();
  $("bar").style.width=((idx+1)/L.length*100)+"%";
- $("tags").innerHTML=`<span class="tag">${exName(exOf(q))} · ${q.n}번</span>${q.pdf!==q.a?`<span class="tag w">검토 필요</span>`:""}${inW(q.id)?`<span class="tag w">오답노트 ${W[q.id]}/${GOAL}</span>`:""}${X[q.id]?`<span class="tag w">틀린 횟수 ${X[q.id]}회</span>`:""}`;
+ $("tags").innerHTML=`<span class="tag">${exName(exOf(q))} · ${q.n}번</span>${hot(q)?`<span class="tag hot">자주 나옴 · ${hot(q).length}회</span>`:""}${q.pdf!==q.a?`<span class="tag w">검토 필요</span>`:""}${inW(q.id)?`<span class="tag w">오답노트 ${W[q.id]}/${GOAL}</span>`:""}${X[q.id]?`<span class="tag w">틀린 횟수 ${X[q.id]}회</span>`:""}`;
  $("qt").textContent=`${q.n}. ${q.q}`;
  $("opts").innerHTML=q.o.map((t,i)=>{
   const n=i+1;let cls="",mark="";
@@ -296,6 +314,7 @@ function render(){
   <div class="pic">${q.pic}</div>
   <div class="duo"><div class="box scene"><h4>장면으로 떠올리기</h4><p>${q.scene}</p></div><div class="box memo"><h4>한 줄 암기</h4><p>${q.memo}</p></div></div>
   <div class="chips"><b>같이 외우기</b>${q.rel.map(r=>`<span>${r}</span>`).join("")}</div>
+  ${hot(q)?`<p class="same">같은 주제 기출: <b>${hot(q).filter(o=>o!==q).map(o=>`${exName(exOf(o)).replace(/^\d+년 /,"")} ${o.n}번`).join(" · ")}</b></p>`:""}
   <div class="det" id="det" ${open?"":"hidden"}>
    <h3>왜 ${C[q.a-1]}번이 정답인가</h3><ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
    <h3>다른 보기는 왜 아닌가</h3><ul>${q.why.map(s=>`<li>${s}</li>`).join("")}</ul>
