@@ -10,6 +10,6 @@
     "run_worker_first": true
   },
   "build": {
-    "command": "rm -rf dist && mkdir -p dist && cp index.html dist/ && cp -R data dist/"
+    "command": "rm -rf dist && mkdir -p dist && cp index.html dist/ && cp -R data img dist/"
   }
 }
