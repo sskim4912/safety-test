@@ -287,6 +287,14 @@ const EXAMS=[];
 <script src="data/201604.js"></script>
 <script src="data/201602.js"></script>
 <script src="data/201601.js"></script>
+<script src="data/s2-201802.js"></script>
+<script src="data/s2-201801.js"></script>
+<script src="data/s2-201704.js"></script>
+<script src="data/s2-201702.js"></script>
+<script src="data/s2-201701.js"></script>
+<script src="data/s2-201604.js"></script>
+<script src="data/s2-201602.js"></script>
+<script src="data/s2-201601.js"></script>
 <script>
 {
 const GOAL=5;
@@ -316,13 +324,20 @@ const TAGS={};EXAMS.forEach(e=>e.q.forEach(q=>{if(q.tag)(TAGS[q.tag]=TAGS[q.tag]
 const hot=q=>q.tag&&TAGS[q.tag]&&TAGS[q.tag].length>1?TAGS[q.tag]:null;
 const PKEY="cbt-pos-v1";
 let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||"{}")||{}}catch(e){}
-let ex=EXAMS.some(e=>e.id===P.ex)||P.ex==="all"?P.ex:EXAMS[0].id;
+const SUB=id=>/^s(\d)-/.test(id)?+id.match(/^s(\d)-/)[1]:/^\d{6}$/.test(id)?1:0;
+const SNAME={0:"전과목 회차",1:"1과목 산업안전관리론",2:"2과목 산업심리 및 교육",3:"3과목 인간공학 및 시스템안전공학",4:"4과목 건설시공학",5:"5과목 건설재료학",6:"6과목 건설안전기술"};
+const AGG=v=>v==="all"||/^sub\d$/.test(v);
+const aggName=v=>v==="all"?"모든 회차":SNAME[+v.slice(3)]+" 전체";
+let ex=EXAMS.some(e=>e.id===P.ex)||(AGG(P.ex||"")&&(P.ex==="all"||EXAMS.some(e=>SUB(e.id)===+P.ex.slice(3))))?P.ex:EXAMS[0].id;
 const savePos=()=>{try{P.ex=ex;P[ex+"|"+mode]=idx;localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
-const base=()=>ex==="all"?ALL:(EXAMS.find(e=>e.id===ex)||EXAMS[0]).q;
+const base=()=>ex==="all"?ALL:AGG(ex)?EXAMS.filter(e=>SUB(e.id)===+ex.slice(3)).flatMap(e=>e.q):(EXAMS.find(e=>e.id===ex)||EXAMS[0]).q;
 const list=()=>mode==="all"?base():base().filter(q=>inW(q.id));
 function exOptions(){
  const cnt=qs=>qs.filter(q=>inW(q.id)).length;
- $("ex").innerHTML=EXAMS.map(e=>{const w=cnt(e.q);const r=rd(e.id);return `<option value="${e.id}">${e.name.replace(/^\d+년 (?=\d+월)/,"")} · ${r.c?`${r.c}회독`:"회독 전"}${r.s.length?` (${r.s.length}/${e.q.length})`:""}${w?` · 오답 ${w}`:""}</option>`}).join("")
+ const opt=e=>{const w=cnt(e.q);const r=rd(e.id);return `<option value="${e.id}">${e.name.replace(/^\d+년 (?=\d+월)/,"")} · ${r.c?`${r.c}회독`:"회독 전"}${r.s.length?` (${r.s.length}/${e.q.length})`:""}${w?` · 오답 ${w}`:""}</option>`};
+ const subs=[...new Set(EXAMS.map(e=>SUB(e.id)))].sort((a,b)=>a-b);
+ $("ex").innerHTML=subs.map(s=>{const L=EXAMS.filter(e=>SUB(e.id)===s),qs=L.flatMap(e=>e.q);
+   return `<optgroup label="${SNAME[s]}">${L.map(opt).join("")}${s&&L.length>1?`<option value="sub${s}">${SNAME[s].replace(/ .*/,"")} 전체 · ${qs.length}문항${cnt(qs)?` · 오답 ${cnt(qs)}`:""}</option>`:""}</optgroup>`}).join("")
   +(EXAMS.length>1?`<option value="all">모든 회차 · ${ALL.length}문항${cnt(ALL)?` · 오답 ${cnt(ALL)}`:""}</option>`:"")
   +`<option disabled>다른 회차는 문제를 넣으면 추가됩니다</option>`;
  $("ex").value=ex;
@@ -347,7 +362,7 @@ function render(){
  if(idx>=L.length)idx=0;
  const q=L[idx];
  $("prev").disabled=idx===0;$("next").disabled=false;
- const rr=ex==="all"?null:rd(ex),tot=EXAMS.reduce((a,e)=>a+rd(e.id).c,0);
+ const rr=AGG(ex)?null:rd(ex),tot=EXAMS.reduce((a,e)=>a+rd(e.id).c,0);
  $("pos").textContent=`${idx+1} / ${L.length}${mode==="wrong"?" · 오답노트":""} · ${rr?`${rr.c}회독 (${rr.s.length}/${base().length})`:`합계 ${tot}회독`}`;savePos();
  $("bar").style.width=((idx+1)/L.length*100)+"%";
  $("tags").innerHTML=`<span class="tag">${exName(exOf(q))} · ${q.n}번</span>${hot(q)?`<span class="tag hot">자주 나옴 · ${hot(q).length}회</span>`:""}${q.pdf!==q.a?`<span class="tag w">검토 필요</span>`:""}${inW(q.id)?`<span class="tag w">오답노트 ${W[q.id]}/${GOAL}</span>`:""}${X[q.id]?`<span class="tag w">틀린 횟수 ${X[q.id]}회</span>`:""}`;
@@ -411,11 +426,11 @@ $("ex").onchange=e=>setEx(e.target.value);
 const recCount=qs=>{const ids=qs.map(q=>q.id);return {w:ids.filter(inW).length,x:ids.filter(id=>X[id]).length}};
 function openReset(){
  const cur=base(),c=recCount(cur),a=recCount(ALL);
- const nm=ex==="all"?"모든 회차":exName(ex);
+ const nm=AGG(ex)?aggName(ex):exName(ex);
  $("rThis").textContent=`${nm}만 지우기 (오답 ${c.w} · 틀린 기록 ${c.x})`;
- $("rThis").hidden=ex==="all";
+ $("rThis").hidden=AGG(ex);
  $("rAll").textContent=`모든 회차 지우기 (오답 ${a.w} · 틀린 기록 ${a.x})`;
- const rr=ex==="all"?null:rd(ex);
+ const rr=AGG(ex)?null:rd(ex);
  $("rRead").textContent=rr?`${nm} 회독 횟수만 지우기 (${rr.c}회독 · 이번 ${rr.s.length}문항)`:`모든 회차 회독 횟수 지우기`;
  $("rModal").hidden=false;$("rCancel").focus();
 }
@@ -424,9 +439,9 @@ let tt;function toast(m){$("toast").textContent=m;$("toast").hidden=false;clearT
 function resetIds(qs,label){qs.forEach(q=>{delete W[q.id];delete X[q.id]});grad=null;picked=null;open=false;save();closeReset();render();toast(`${label} 기록을 지웠습니다`)}
 $("rOpen").onclick=openReset;$("rCancel").onclick=closeReset;
 $("rModal").onclick=e=>{if(e.target.id==="rModal")closeReset()};
-$("rThis").onclick=()=>resetIds(base(),ex==="all"?"모든 회차":exName(ex));
+$("rThis").onclick=()=>resetIds(base(),AGG(ex)?aggName(ex):exName(ex));
 $("rAll").onclick=()=>resetIds(ALL,"모든 회차");
-$("rRead").onclick=()=>{if(ex==="all")R={};else delete R[ex];saveR();closeReset();render();toast(`${ex==="all"?"모든 회차":exName(ex)} 회독 횟수를 지웠습니다`)};
+$("rRead").onclick=()=>{if(ex==="all")R={};else if(AGG(ex))EXAMS.forEach(e=>{if(SUB(e.id)===+ex.slice(3))delete R[e.id]});else delete R[ex];saveR();closeReset();render();toast(`${AGG(ex)?aggName(ex):exName(ex)} 회독 횟수를 지웠습니다`)};
 $("mAll").onclick=()=>setMode("all");$("mWrong").onclick=()=>setMode("wrong");
 document.addEventListener("keydown",e=>{
  if(!$("rModal").hidden){if(e.key==="Escape")closeReset();return}
