@@ -257,6 +257,19 @@ const EXAMS=[];
 <script src="data/20270301.js"></script>
 <script src="data/20270201.js"></script>
 <script src="data/20270101.js"></script>
+<script src="data/202001.js"></script>
+<script src="data/201904.js"></script>
+<script src="data/201902.js"></script>
+<script src="data/201901.js"></script>
+<script src="data/201804.js"></script>
+<script src="data/201802.js"></script>
+<script src="data/201801.js"></script>
+<script src="data/201704.js"></script>
+<script src="data/201702.js"></script>
+<script src="data/201701.js"></script>
+<script src="data/201604.js"></script>
+<script src="data/201602.js"></script>
+<script src="data/201601.js"></script>
 <script>
 {
 const GOAL=5;
@@ -279,6 +292,7 @@ const inW=id=>Object.prototype.hasOwnProperty.call(W,id);
 const ALL=EXAMS.flatMap(e=>e.q);
 if(!EXAMS.length)EXAMS.push({id:"none",name:"문제 없음",q:[]});
 const exOf=q=>q.id.split("_")[0];
+const isA=(q,n)=>q.aa?q.aa.includes(n):n===q.a;
 const exName=id=>(EXAMS.find(e=>e.id===id)||{}).name||id;
 // 같은 주제(tag)가 여러 회차·문항에 나오면 '자주 나옴' 표시
 const TAGS={};EXAMS.forEach(e=>e.q.forEach(q=>{if(q.tag)(TAGS[q.tag]=TAGS[q.tag]||[]).push(q)}));
@@ -291,7 +305,7 @@ const base=()=>ex==="all"?ALL:(EXAMS.find(e=>e.id===ex)||EXAMS[0]).q;
 const list=()=>mode==="all"?base():base().filter(q=>inW(q.id));
 function exOptions(){
  const cnt=qs=>qs.filter(q=>inW(q.id)).length;
- $("ex").innerHTML=EXAMS.map(e=>{const w=cnt(e.q);const r=rd(e.id);return `<option value="${e.id}">${e.name.replace(/^\d+년 /,"")} · ${r.c?`${r.c}회독`:"회독 전"}${r.s.length?` (${r.s.length}/${e.q.length})`:""}${w?` · 오답 ${w}`:""}</option>`}).join("")
+ $("ex").innerHTML=EXAMS.map(e=>{const w=cnt(e.q);const r=rd(e.id);return `<option value="${e.id}">${e.name.replace(/^\d+년 (?=\d+월)/,"")} · ${r.c?`${r.c}회독`:"회독 전"}${r.s.length?` (${r.s.length}/${e.q.length})`:""}${w?` · 오답 ${w}`:""}</option>`}).join("")
   +(EXAMS.length>1?`<option value="all">모든 회차 · ${ALL.length}문항${cnt(ALL)?` · 오답 ${cnt(ALL)}`:""}</option>`:"")
   +`<option disabled>다른 회차는 문제를 넣으면 추가됩니다</option>`;
  $("ex").value=ex;
@@ -324,24 +338,24 @@ function render(){
  $("qimg").hidden=!q.img;$("qc").classList.toggle("answered",picked!==null);$("qimg").innerHTML=q.img?`<img src="img/${q.id}.png" alt="${q.n}번 문제 그림">`:"";{const im=$("qimg").querySelector("img");if(im&&!im.complete)im.onload=fitAll}
  $("opts").innerHTML=q.o.map((t,i)=>{
   const n=i+1;let cls="",mark="";
-  if(picked!==null){if(n===q.a){cls="ok";mark="<em>정답</em>"}else if(n===picked){cls="no";mark="<em>내 답</em>"}else cls="dim"}
+  if(picked!==null){if(isA(q,n)){cls="ok";mark="<em>정답</em>"}else if(n===picked){cls="no";mark="<em>내 답</em>"}else cls="dim"}
   return `<button class="opt ${cls}" data-n="${n}"><b>${n}</b><span>${t}</span>${mark}</button>`;
  }).join("");
  if(picked===null){$("ac").classList.remove("open");$("ac").innerHTML=`<div class="wait">보기를 누르면<br>정답 · 그림 · 암기법이<br>여기에 바로 나옵니다</div>`;fitAll();return}
- const ok=picked===q.a;
+ const ok=isA(q,picked);
  let g="";
  const miss=X[q.id]?` · 누적 ${X[q.id]}번 틀림`:"";
  if(grad)g=`<span class="grad">오답노트 졸업!${miss}</span>`;
  else if(inW(q.id))g=`<span class="grad">졸업까지 ${dots(W[q.id])} ${W[q.id]}/${GOAL}${miss}</span>`;
  $("ac").innerHTML=`
-  <div class="res ${ok?"ok":"no"}"><i>${ok?"○":"✕"}</i>${ok?"정답!":`정답은 ${C[q.a-1]}번`}${g}</div>
+  <div class="res ${ok?"ok":"no"}"><i>${ok?"○":"✕"}</i>${ok?"정답!":`정답은 ${(q.aa||[q.a]).map(n=>C[n-1]).join("·")}번`}${g}</div>
   <p class="core">${q.core}</p>
   <div class="pic">${q.pic}</div>
   <div class="duo"><div class="box scene"><h4>장면으로 떠올리기</h4><p>${q.scene}</p></div><div class="box memo"><h4>한 줄 암기</h4><p>${q.memo}</p></div></div>
   <div class="chips"><b>같이 외우기</b>${q.rel.map(r=>`<span>${r}</span>`).join("")}</div>
-  ${hot(q)?(()=>{const L=hot(q).filter(o=>o!==q).map(o=>`${exName(exOf(o)).replace(/^\d+년 /,"")} ${o.n}번`);return `<p class="same">같은 주제 기출: <b>${L.slice(0,4).join(" · ")}</b>${L.length>4?` 외 ${L.length-4}문항`:""}</p>`})():""}
+  ${hot(q)?(()=>{const L=hot(q).filter(o=>o!==q).map(o=>`${exName(exOf(o)).replace(/^\d+년 (?=\d+월)/,"")} ${o.n}번`);return `<p class="same">같은 주제 기출: <b>${L.slice(0,4).join(" · ")}</b>${L.length>4?` 외 ${L.length-4}문항`:""}</p>`})():""}
   <div class="det" id="det" ${open?"":"hidden"}>
-   <h3>왜 ${C[q.a-1]}번이 정답인가</h3><ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+   <h3>왜 ${(q.aa||[q.a]).map(n=>C[n-1]).join("·")}번이 정답인가</h3><ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
    <h3>다른 보기는 왜 아닌가</h3><ul>${q.why.map(s=>`<li>${s}</li>`).join("")}</ul>
    <p class="src">근거: ${q.src}<br>정답 확인: PDF 정답 ${C[q.pdf-1]} · 풀이 ${C[q.a-1]} ${q.pdf===q.a?"→ 일치":"→ 불일치 (검토 필요)"}</p>
   </div>
@@ -355,7 +369,7 @@ function render(){
 function pick(n){
  if(picked!==null)return;
  const q=list()[idx];picked=n;grad=null;
- if(n===q.a){if(inW(q.id)){W[q.id]++;if(W[q.id]>=GOAL)grad=q.id}}
+ if(isA(q,n)){if(inW(q.id)){W[q.id]++;if(W[q.id]>=GOAL)grad=q.id}}
  else{W[q.id]=0;X[q.id]=(X[q.id]||0)+1}
  save();
  const eid=exOf(q),E=EXAMS.find(e=>e.id===eid),r=rd(eid);let done=0;
