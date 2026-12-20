@@ -259,6 +259,7 @@ const EXAMS=[];
 <script src="data/20270101.js"></script>
 <script src="data/c-202601.js"></script>
 <script src="data/c-202602.js"></script>
+<script src="data/c-202603.js"></script>
 <script src="data/202503.js"></script>
 <script src="data/202502.js"></script>
 <script src="data/202501.js"></script>
@@ -482,7 +483,7 @@ function exOptions(){
  const opt=e=>{const w=cnt(e.q);const r=rd(e.id);return `<option value="${e.id}">${e.name.replace(/^\d+년 (?=\d+월)/,"")} · ${r.c?`${r.c}회독`:"회독 전"}${r.s.length?` (${r.s.length}/${e.q.length})`:""}${w?` · 오답 ${w}`:""}</option>`};
  const subs=[...new Set(EXAMS.map(e=>SUB(e.id)))].sort((a,b)=>a-b);
  $("ex").innerHTML=subs.map(s=>{const L=EXAMS.filter(e=>SUB(e.id)===s),qs=L.flatMap(e=>e.q);
-   return `<optgroup label="${SNAME[s]}">${L.map(opt).join("")}${s&&L.length>1?`<option value="sub${s}">${SNAME[s].replace(/ .*/,"")} 전체 · ${qs.length}문항${cnt(qs)?` · 오답 ${cnt(qs)}`:""}</option>`:""}</optgroup>`}).join("")
+   return `<optgroup label="${SNAME[s]}">${L.map(opt).join("")}${s&&L.length>1?`<option value="sub${s}">${s===7?"2026 최신 CBT":SNAME[s].replace(/ .*/,"")} 전체 · ${qs.length}문항${cnt(qs)?` · 오답 ${cnt(qs)}`:""}</option>`:""}</optgroup>`}).join("")
   +(EXAMS.length>1?`<option value="all">모든 회차 · ${ALL.length}문항${cnt(ALL)?` · 오답 ${cnt(ALL)}`:""}</option>`:"")
   +`<option disabled>다른 회차는 문제를 넣으면 추가됩니다</option>`;
  $("ex").value=ex;
