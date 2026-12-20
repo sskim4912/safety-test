@@ -257,6 +257,7 @@ const EXAMS=[];
 <script src="data/20270301.js"></script>
 <script src="data/20270201.js"></script>
 <script src="data/20270101.js"></script>
+<script src="data/c-202601.js"></script>
 <script src="data/202503.js"></script>
 <script src="data/202502.js"></script>
 <script src="data/202501.js"></script>
@@ -466,8 +467,9 @@ const TAGS={};EXAMS.forEach(e=>e.q.forEach(q=>{if(q.tag)(TAGS[q.tag]=TAGS[q.tag]
 const hot=q=>q.tag&&TAGS[q.tag]&&TAGS[q.tag].length>1?TAGS[q.tag]:null;
 const PKEY="cbt-pos-v1";
 let P={};try{P=JSON.parse(localStorage.getItem(PKEY)||"{}")||{}}catch(e){}
-const SUB=id=>/^s(\d)-/.test(id)?+id.match(/^s(\d)-/)[1]:/^\d{6}$/.test(id)?1:0;
-const SNAME={0:"전과목 회차",1:"1과목 산업안전관리론",2:"2과목 산업심리 및 교육",3:"3과목 인간공학 및 시스템안전공학",4:"4과목 건설시공학",5:"5과목 건설재료학",6:"6과목 건설안전기술"};
+const SUB=id=>/^c-/.test(id)?7:/^s(\d)-/.test(id)?+id.match(/^s(\d)-/)[1]:/^\d{6}$/.test(id)?1:0;
+const SNAME={0:"전과목 회차",1:"1과목 산업안전관리론",2:"2과목 산업심리 및 교육",3:"3과목 인간공학 및 시스템안전공학",4:"4과목 건설시공학",5:"5과목 건설재료학",6:"6과목 건설안전기술",7:"2026 최신 CBT (5과목 100문항)"};
+const CSUB=["","1과목 산업재해 예방 및 안전보건교육","2과목 인간공학 및 위험성 평가·관리","3과목 건설재료","4과목 건설시공","5과목 건설공사 안전 관리"];
 const AGG=v=>v==="all"||/^sub\d$/.test(v);
 const aggName=v=>v==="all"?"모든 회차":SNAME[+v.slice(3)]+" 전체";
 let ex=EXAMS.some(e=>e.id===P.ex)||(AGG(P.ex||"")&&(P.ex==="all"||EXAMS.some(e=>SUB(e.id)===+P.ex.slice(3))))?P.ex:EXAMS[0].id;
@@ -507,7 +509,7 @@ function render(){
  const rr=AGG(ex)?null:rd(ex),tot=EXAMS.reduce((a,e)=>a+rd(e.id).c,0);
  $("pos").textContent=`${idx+1} / ${L.length}${mode==="wrong"?" · 오답노트":""} · ${rr?`${rr.c}회독 (${rr.s.length}/${base().length})`:`합계 ${tot}회독`}`;savePos();
  $("bar").style.width=((idx+1)/L.length*100)+"%";
- $("tags").innerHTML=`<span class="tag">${exName(exOf(q))} · ${q.n}번</span>${hot(q)?`<span class="tag hot">자주 나옴 · ${hot(q).length}회</span>`:""}${q.pdf!==q.a?`<span class="tag w">검토 필요</span>`:""}${inW(q.id)?`<span class="tag w">오답노트 ${W[q.id]}/${GOAL}</span>`:""}${X[q.id]?`<span class="tag w">틀린 횟수 ${X[q.id]}회</span>`:""}`;
+ $("tags").innerHTML=`<span class="tag">${exName(exOf(q))} · ${q.n}번</span>${q.sub?`<span class="tag">${CSUB[q.sub]}</span>`:""}${hot(q)?`<span class="tag hot">자주 나옴 · ${hot(q).length}회</span>`:""}${q.pdf!==q.a?`<span class="tag w">검토 필요</span>`:""}${inW(q.id)?`<span class="tag w">오답노트 ${W[q.id]}/${GOAL}</span>`:""}${X[q.id]?`<span class="tag w">틀린 횟수 ${X[q.id]}회</span>`:""}`;
  $("qt").textContent=`${q.n}. ${q.img?q.q.replace(/\s*\[(그림|표)\][^\]]*$/,""):q.q}`;
  $("qimg").hidden=!q.img;$("qc").classList.toggle("answered",picked!==null);$("qimg").innerHTML=q.img?`<img src="img/${q.id}.png" alt="${q.n}번 문제 그림">`:"";{const im=$("qimg").querySelector("img");if(im&&!im.complete)im.onload=fitAll}
  $("opts").innerHTML=q.o.map((t,i)=>{
